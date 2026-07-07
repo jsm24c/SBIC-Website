@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/* Dark mode is class-driven (html.dark), toggled by <ThemeToggle /> and
+   initialized by an inline script in layout.tsx before first paint. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* ── Brand purple scale ─────────────────────────────────────────────
+     White text passes WCAG-AA on brand-600 and darker (600 = 5.5:1).
+     brand-300/200 pass AA as text on the dark background. */
+  --color-brand-50: #faf5ff;
+  --color-brand-100: #f3e8ff;
+  --color-brand-200: #e9d5ff;
+  --color-brand-300: #d8b4fe;
+  --color-brand-400: #c084fc;
+  --color-brand-500: #a855f7;
+  --color-brand-600: #9333ea;
+  --color-brand-700: #7e22ce;
+  --color-brand-800: #6b21a8;
+  --color-brand-900: #581c87;
+  --color-brand-950: #3b0764;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-geist-sans), sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Semantic tokens — components reference these, never raw hex, so the
+     whole site retunes from this one block. */
+  --color-background: #ffffff;
+  --color-surface: #faf8fd;
+  --color-card: #ffffff;
+  --color-foreground: #1c1526;
+  --color-muted: #655a75;
+  --color-border: #e8e2f0;
+  --color-ring: #9333ea;
+}
+
+/* Dark theme overrides: same token names, different values. */
+.dark {
+  --color-background: #0e0a14;
+  --color-surface: #161020;
+  --color-card: #1a1326;
+  --color-foreground: #f2eef8;
+  --color-muted: #a89bbd;
+  --color-border: #2e2440;
+  --color-ring: #c084fc;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-brand-600);
+  color: #ffffff;
+}
+
+/* Visible keyboard focus everywhere (WCAG 2.4.7). :focus-visible avoids
+   drawing rings on mouse clicks. */
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Subtle dot grid used behind hero sections. */
+.bg-dot-grid {
+  background-image: radial-gradient(circle, var(--color-border) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Animated gradient text for hero headings. */
+.text-gradient-brand {
+  background: linear-gradient(
+    100deg,
+    var(--color-brand-600),
+    var(--color-brand-400),
+    var(--color-brand-600)
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-pan 6s linear infinite;
+}
+
+.dark .text-gradient-brand {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-brand-300),
+    var(--color-brand-500),
+    var(--color-brand-300)
+  );
+  background-size: 200% auto;
+}
+
+@keyframes gradient-pan {
+  to {
+    background-position: 200% center;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.6s ease-out both;
+}

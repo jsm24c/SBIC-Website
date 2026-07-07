@@ -1,0 +1,71 @@
+// Prisma schema for the SBIC website.
+// NOTE: Supabase owns the `auth` schema — Prisma only manages the public schema.
+// `Profile.id` mirrors `auth.users.id` (same UUID) so we can attach app-level
+// roles to Supabase Auth users without touching Supabase's tables.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // pooled (pgbouncer) — serverless runtime
+  directUrl = env("DIRECT_URL") // direct — used only by `prisma migrate`
+}
+
+enum TargetRole {
+  SOFTWARE_ENGINEERING
+  DATA
+  PRODUCT_MANAGEMENT
+  CYBERSECURITY
+  IT_SUPPORT
+  OTHER
+}
+
+enum SubmissionStatus {
+  PENDING
+  REVIEWED
+  RESPONDED
+}
+
+enum UserRole {
+  ADMIN
+  REVIEWER
+}
+
+model Profile {
+  id          String       @id @db.Uuid // == auth.users.id
+  email       String       @unique
+  displayName String?
+  role        UserRole     @default(ADMIN)
+  createdAt   DateTime     @default(now())
+  reviews     Submission[] @relation("ReviewedBy")
+}
+
+model Submission {
+  id          String           @id @default(uuid()) @db.Uuid
+  createdAt   DateTime         @default(now())
+  name        String
+  email       String // school email preferred, any accepted
+  targetRole  TargetRole
+  focusNotes  String? // "anything specific you want feedback on?"
+  filePath    String // storage key in the private `resumes` bucket
+  status      SubmissionStatus @default(PENDING)
+  reviewNotes String? // admin-only
+  reviewerId  String?          @db.Uuid
+  reviewer    Profile?         @relation("ReviewedBy", fields: [reviewerId], references: [id])
+  // Short human-friendly code (e.g. "SBIC-7F3K9Q") students use on /status
+  // to check their place in the queue without exposing the row UUID.
+  ticketCode  String           @unique
+}
+
+model Event {
+  id          String   @id @default(uuid()) @db.Uuid
+  createdAt   DateTime @default(now())
+  title       String
+  description String
+  startsAt    DateTime
+  location    String?
+  link        String?
+  isPublished Boolean  @default(false) // public page shows only published, future events
+}
